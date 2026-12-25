@@ -39,6 +39,15 @@ export function normalizeAmount(raw) {
 }
 
 /**
+ * 將金額轉為精簡複製格式（去尾零至毫子／整數，如 41.50 → 41.5、68.00 → 68；保留真實兩位小數如 41.25）
+ */
+export function formatCopyAmount(raw) {
+  const normalized = normalizeAmount(raw);
+  if (!normalized) return '';
+  return normalized.replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
+}
+
+/**
  * 清理單據編號（僅於明確前綴後緊跟分隔符或空白時剝除，避免誤截如 NOV-2026-001）
  */
 export function normalizeReceiptNo(raw) {
@@ -464,7 +473,7 @@ export function formatPlainTextArchive(receipts, now = new Date()) {
       const displayDate = formatDisplayDate(r.date);
       lines.push(`${idx + 1}. ${r.merchant}`);
       lines.push(`   日期時間：${displayDate || '未填'}${r.time ? ' ' + r.time : ''}${dlText}`);
-      lines.push(`   實付金額：HK$${r.amount || '0.00'}`);
+      lines.push(`   實付金額：HK$${formatCopyAmount(r.amount) || '0'}`);
       lines.push(`   單據編號：${r.receiptNo || '未填'}`);
       lines.push(`   付款方式：${r.payment || '未標示'}`);
       if (r.note) lines.push(`   核對備註：${r.note}`);

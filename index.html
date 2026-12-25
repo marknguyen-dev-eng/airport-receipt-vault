@@ -7,11 +7,22 @@
   <meta name="description" content="HKairport Rewards 機場消費單據離線整理工具" />
   <meta name="theme-color" content="#0b0c0f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="機場儲分夾" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem('arv_theme_v1') || 'system';
+        var dark = pref === 'dark' || (pref !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', dark ? '#0b0c0f' : '#ffffff');
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -201,7 +212,7 @@
         <ol class="info-list">
           <li><strong>建立專屬技能（原 Gem）</strong>：打開 Google Gemini → 進入「技能」→ 建立新技能 → 貼入下方系統指令儲存。</li>
           <li><strong>批量分析與貼上</strong>：每次傳 1–10 張收據相入該技能 → 複製回覆 → 返嚟按「貼上匯入」（會自動排序與去重）。</li>
-          <li><strong>14 日期限與原圖</strong>：HKairport Rewards 需於消費日起 14 日內登記；展開單據可一鍵複製商戶名、購買日期及實付金額，並按交易時間喺 iPhone「相片」快速搵返原圖。</li>
+          <li><strong>14 日期限與原圖</strong>：HKairport Rewards 需於消費日起 14 日內登記；展開單據可一鍵複製商戶名、購買日期、實付金額，或按「相片搜尋」複製日期＋金額直接喺 iPhone「相片」搜尋原圖。</li>
           <li><strong>本機儲存提示</strong>：單據只存於此裝置瀏覽器本機；清除 Safari 網站資料前請先到「匯出與備份」下載 JSON 或 .txt。</li>
         </ol>
         <div class="side-card-head">

@@ -1,6 +1,7 @@
 import {
   GEMINI_GEM_PROMPT,
   buildDuplicateKey,
+  formatCopyAmount,
   formatDisplayDate,
   formatPlainTextArchive,
   getDeadlineInfo,
@@ -397,8 +398,10 @@ function renderReceiptCard(r, now) {
     badgeClass = 'badge-soon';
   }
 
-  const amountDisplay = r.amount ? `HK$${r.amount}` : 'HK$0.00';
+  const amountCopy = formatCopyAmount(r.amount);
+  const amountDisplay = amountCopy ? `HK$${amountCopy}` : 'HK$0';
   const dateDisplay = formatDisplayDate(r.date);
+  const photoSearchQuery = [dateDisplay, amountCopy].filter(Boolean).join(' ');
   const cardExpiredClass = r.status !== 'claimed' && dl.level === 'expired' ? ' is-expired-card' : '';
 
   const copyPill = (field, label, displayVal, copyVal, options = {}) => {
@@ -465,9 +468,10 @@ function renderReceiptCard(r, now) {
               : ''
           }
           <div class="copy-grid">
-            ${copyPill('merchant', '商戶名', r.merchant, r.merchant, { isWide: true })}
+            ${copyPill('merchant', '商戶名', r.merchant, r.merchant)}
             ${copyPill('date', '購買日期', dateDisplay, dateDisplay, { isMono: true })}
-            ${copyPill('amount', '實付金額', amountDisplay, r.amount, { isMono: true })}
+            ${copyPill('amount', '實付金額', amountCopy || '0', amountCopy, { isMono: true })}
+            ${copyPill('photoSearch', '相片搜尋', photoSearchQuery, photoSearchQuery, { isMono: true })}
           </div>
 
           <div class="card-actions">

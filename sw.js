@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arv-cache-20261225-070607';
+const CACHE_NAME = 'arv-cache-20261225-072545';
 const NETWORK_TIMEOUT_MS = 2500;
 const CORE_ASSETS = [
   './',
