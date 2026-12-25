@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Receipt Card -->
+  <path d="M144 104h184a20 20 0 0 1 20 20v264l-30-20-30 20-30-20-30 20-30-20-30 20-24-16V124a20 20 0 0 1 20-20z" fill="#f8fafc"/>
+  <!-- Receipt Lines -->
+  <rect x="176" y="152" width="120" height="20" rx="10" fill="#1e293b"/>
+  <rect x="176" y="198" width="140" height="14" rx="7" fill="#94a3b8"/>
+  <rect x="176" y="232" width="108" height="14" rx="7" fill="#94a3b8"/>
+  <rect x="176" y="266" width="126" height="14" rx="7" fill="#cbd5e1"/>
+  <!-- Verified Points Badge -->
+  <circle cx="352" cy="352" r="78" fill="#10b981" stroke="#0f172a" stroke-width="14"/>
+  <path d="M318 352l22 22 46-48" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

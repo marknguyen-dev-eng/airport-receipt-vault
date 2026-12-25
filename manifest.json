@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "機場儲分夾 — HKairport Rewards 單據助手",
+  "short_name": "機場儲分夾",
+  "description": "配合 Google Gemini 整理香港國際機場消費單據，離線按 14 日到期排序並逐欄一鍵複製。",
+  "lang": "zh-HK",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b0c0e",
+  "theme_color": "#111827",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

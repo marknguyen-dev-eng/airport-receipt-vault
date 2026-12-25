@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>機場儲分夾</title>
+  <meta name="description" content="HKairport Rewards 機場消費單據離線整理工具" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="機場儲分夾" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="./icon.svg" alt="" width="30" height="30" />
+        </span>
+        <h1 class="brand-title">機場儲分夾</h1>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-open-info" class="icon-btn" type="button" aria-label="使用說明與 Gemini Gem 指令" title="資訊與 Gem 指令">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        </button>
+        <button id="btn-open-export" class="icon-btn" type="button" aria-label="匯出文字夾與備份" title="匯出與備份">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button id="btn-toggle-theme" class="icon-btn" type="button" aria-label="切換深淺色主題" title="切換主題">
+          <svg id="icon-theme-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg id="icon-theme-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="main-col" aria-label="單據清單">
+      <!-- KPI 摘要 -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">待儲分</div>
+          <div id="kpi-pending" class="kpi-value tabular">0 張</div>
+        </div>
+        <div id="kpi-urgent-card" class="kpi-card">
+          <div class="kpi-label">3 日內到期</div>
+          <div id="kpi-urgent" class="kpi-value tabular">0 張</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">待儲總額</div>
+          <div id="kpi-amount" class="kpi-value tabular">HK$0</div>
+        </div>
+      </div>
+
+      <!-- 分頁與排序搜尋列 -->
+      <div class="toolbar">
+        <div class="segmented" role="tablist" aria-label="儲分狀態">
+          <button id="tab-pending" class="seg-btn" role="tab" aria-selected="true" type="button">
+            待儲分 <span id="count-pending" class="seg-count tabular">0</span>
+          </button>
+          <button id="tab-claimed" class="seg-btn" role="tab" aria-selected="false" type="button">
+            已儲分 <span id="count-claimed" class="seg-count tabular">0</span>
+          </button>
+        </div>
+
+        <div class="toolbar-controls">
+          <div class="search-wrap">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="search-input" class="search-input" type="search" placeholder="搜尋商戶或單號" aria-label="搜尋商戶或單號" />
+            <button id="search-clear" class="search-clear" type="button" aria-label="清除搜尋" hidden>✕</button>
+          </div>
+          <button id="btn-sort" class="sort-btn" type="button" aria-label="切換排序方向">
+            <span id="sort-label">最舊優先</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 單據卡片列表 -->
+      <div id="receipt-list" class="receipt-list" aria-live="polite"></div>
+    </section>
+
+    <!-- 桌面側邊操作欄 -->
+    <aside class="desktop-sidebar" aria-label="快速匯入與工具">
+      <div class="side-card">
+        <div class="side-card-head">
+          <h2 class="side-card-title">從 Gemini 貼上匯入</h2>
+          <button id="btn-desktop-add" class="btn btn-sm" type="button">手動新增</button>
+        </div>
+        <textarea id="desktop-import-input" class="import-textarea" placeholder="貼上 Gemini 回覆即可自動解析多張單據與去重"></textarea>
+        <div class="import-actions">
+          <button id="btn-desktop-clipboard" class="btn" type="button">讀取剪貼板</button>
+          <button id="btn-desktop-import" class="btn btn-primary" type="button">解析並匯入</button>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <div class="side-card-head">
+          <h2 class="side-card-title">文字夾與 Gem 指令</h2>
+        </div>
+        <button id="btn-desktop-txt" class="btn btn-full" type="button">匯出純文字夾 (.txt)</button>
+        <button id="btn-desktop-copy-gem" class="btn btn-full" type="button">複製 Gemini Gem 指令</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 手機底部操作列 -->
+  <nav class="mobile-bottom-bar" aria-label="主要操作">
+    <button id="btn-mobile-import" class="btn btn-primary" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+      貼上匯入
+    </button>
+    <button id="btn-mobile-add" class="btn" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+      手動新增
+    </button>
+  </nav>
+
+  <!-- Modal 1: 貼上匯入 -->
+  <div id="modal-import" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-import-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="modal-import-title" class="modal-title">從 Gemini 貼上匯入</h2>
+        <button class="icon-btn" type="button" data-close-modal="modal-import" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <button id="btn-sheet-clipboard" class="btn btn-primary btn-full" type="button">一鍵從剪貼板匯入</button>
+        <div class="field">
+          <label for="sheet-import-input">或直接貼於下方（支援多張單據批量匯入）</label>
+          <textarea id="sheet-import-input" class="import-textarea" placeholder="貼上 Gemini 完整回覆（含 JSON 或摘要清單）"></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" type="button" data-close-modal="modal-import">取消</button>
+        <button id="btn-sheet-import" class="btn btn-primary" type="button">解析並匯入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: 手動新增 / 編輯單據 -->
+  <div id="modal-edit" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-edit-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="modal-edit-title" class="modal-title">新增單據</h2>
+        <button class="icon-btn" type="button" data-close-modal="modal-edit" aria-label="關閉">✕</button>
+      </div>
+      <form id="edit-form" class="modal-body">
+        <input id="edit-id" type="hidden" />
+        <div class="field">
+          <label for="edit-merchant">商戶名稱 *</label>
+          <input id="edit-merchant" type="text" required placeholder="例如：商戶店名" />
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="edit-date">消費日期 *</label>
+            <input id="edit-date" type="date" required />
+          </div>
+          <div class="field">
+            <label for="edit-time">交易時間（相簿對照）</label>
+            <input id="edit-time" type="time" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="edit-amount">實付金額 (HKD) *</label>
+            <input id="edit-amount" type="text" inputmode="decimal" required placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label for="edit-receipt-no">單據編號</label>
+            <input id="edit-receipt-no" type="text" placeholder="Invoice / Receipt No." />
+          </div>
+        </div>
+        <div class="field">
+          <label for="edit-payment">付款方式</label>
+          <input id="edit-payment" type="text" placeholder="例如：Apple Pay、信用卡、八達通" />
+        </div>
+        <div class="field">
+          <label for="edit-note">核對備註（選填）</label>
+          <input id="edit-note" type="text" placeholder="例如：單號末位需對原圖" />
+        </div>
+      </form>
+      <div class="modal-foot">
+        <button class="btn" type="button" data-close-modal="modal-edit">取消</button>
+        <button id="btn-save-edit" class="btn btn-primary" type="submit" form="edit-form">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: 資訊與 Gemini Gem 指令 -->
+  <div id="modal-info" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-info-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="modal-info-title" class="modal-title">使用說明與 Gemini Gem 指令</h2>
+        <button class="icon-btn" type="button" data-close-modal="modal-info" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <ol class="info-list">
+          <li><strong>建立專屬 Gem</strong>：打開 Google Gemini App → 建立新 Gem → 貼入下方系統指令儲存。</li>
+          <li><strong>批量分析與貼上</strong>：每次傳 1–10 張收據相入該 Gem → 複製回覆 → 返嚟按「貼上匯入」（會自動排序與去重）。</li>
+          <li><strong>14 日期限與原圖</strong>：HKairport Rewards 需於消費日起 14 日內登記；展開單據可一鍵複製商戶名、購買日期及實付金額，並按交易時間喺 iPhone「相片」快速搵返原圖。</li>
+          <li><strong>本機儲存提示</strong>：單據只存於此裝置瀏覽器本機；清除 Safari 網站資料前請先到「匯出與備份」下載 JSON 或 .txt。</li>
+        </ol>
+        <div class="side-card-head">
+          <strong style="font-size:13px;">Gemini Gem 系統指令</strong>
+          <button id="btn-info-copy-gem" class="btn btn-primary btn-sm" type="button">複製指令</button>
+        </div>
+        <pre id="gem-prompt-preview" class="prompt-box mono"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: 匯出文字夾與備份 -->
+  <div id="modal-export" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-export-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="modal-export-title" class="modal-title">文字夾匯出與備份</h2>
+        <button class="icon-btn" type="button" data-close-modal="modal-export" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="export-stack">
+          <button id="btn-export-txt" class="btn btn-primary btn-full" type="button">下載純文字夾 (.txt)</button>
+          <button id="btn-copy-txt" class="btn btn-full" type="button">複製純文字清單（貼入備忘錄）</button>
+          <button id="btn-export-json" class="btn btn-full" type="button">下載 JSON 資料備份（不含相片）</button>
+          <button id="btn-import-json-trigger" class="btn btn-full" type="button">從 JSON 備份還原／合併</button>
+          <input id="input-import-json" type="file" accept="application/json,.json" hidden />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: 相片預覽 -->
+  <div id="modal-photo" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-photo-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="modal-photo-title" class="modal-title">單據相片</h2>
+        <button class="icon-btn" type="button" data-close-modal="modal-photo" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <img id="photo-preview-img" class="photo-preview-img" alt="已附加之收據相片" />
+      </div>
+      <div class="modal-foot">
+        <button id="btn-remove-photo" class="btn btn-danger-ghost" type="button">移除相片</button>
+        <a id="btn-download-photo" class="btn btn-primary" download="receipt.jpg" href="#">儲存相片</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 隱藏本機選相輸入 -->
+  <input id="input-attach-photo" type="file" accept="image/*" hidden />
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
