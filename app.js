@@ -1,6 +1,7 @@
 import {
   GEMINI_GEM_PROMPT,
   buildDuplicateKey,
+  formatDisplayDate,
   formatPlainTextArchive,
   getDeadlineInfo,
   normalizeAmount,
@@ -320,7 +321,7 @@ function render() {
   const q = state.query.trim().toLowerCase();
   const filtered = q
     ? sourceList.filter((r) =>
-        `${r.merchant} ${r.receiptNo} ${r.date} ${r.payment} ${r.amount} ${r.note}`
+        `${r.merchant} ${r.receiptNo} ${r.date} ${formatDisplayDate(r.date)} ${r.payment} ${r.amount} ${r.note}`
           .toLowerCase()
           .includes(q)
       )
@@ -397,6 +398,7 @@ function renderReceiptCard(r, now) {
   }
 
   const amountDisplay = r.amount ? `HK$${r.amount}` : 'HK$0.00';
+  const dateDisplay = formatDisplayDate(r.date);
   const cardExpiredClass = r.status !== 'claimed' && dl.level === 'expired' ? ' is-expired-card' : '';
 
   const copyPill = (field, label, displayVal, copyVal, options = {}) => {
@@ -438,7 +440,7 @@ function renderReceiptCard(r, now) {
             ${r.hasPhoto ? '<span class="mini-flag" title="已附本機相片">🖼️</span>' : ''}
           </div>
           <div class="receipt-meta tabular">
-            <span>${escapeHtml(r.date || '未填日期')}${r.time ? ' ' + escapeHtml(r.time) : ''}</span>
+            <span>${escapeHtml(dateDisplay || '未填日期')}${r.time ? ' ' + escapeHtml(r.time) : ''}</span>
             <span>·</span>
             <span>${escapeHtml(r.payment || '未標示')}</span>
             ${r.receiptNo ? `<span>·</span><span class="mono">#${escapeHtml(r.receiptNo)}</span>` : ''}
@@ -464,7 +466,7 @@ function renderReceiptCard(r, now) {
           }
           <div class="copy-grid">
             ${copyPill('merchant', '商戶名', r.merchant, r.merchant, { isWide: true })}
-            ${copyPill('date', '購買日期', r.date, r.date, { isMono: true })}
+            ${copyPill('date', '購買日期', dateDisplay, dateDisplay, { isMono: true })}
             ${copyPill('amount', '實付金額', amountDisplay, r.amount, { isMono: true })}
           </div>
 

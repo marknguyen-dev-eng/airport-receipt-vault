@@ -64,6 +64,15 @@ function formatValidCalendarDate(year, month, day) {
 }
 
 /**
+ * 將標準 YYYY-MM-DD 轉為香港慣用及儲分表單所需的 DD/MM/YYYY 顯示與複製格式
+ */
+export function formatDisplayDate(dateStr) {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return '';
+  const [y, m, d] = dateStr.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+/**
  * 正規化日期至 YYYY-MM-DD（非法或不存在日期回傳空字串）
  */
 export function normalizeDate(raw) {
@@ -247,8 +256,8 @@ function parseFallbackSummaryLines(text) {
 
     for (let i = 1; i < parts.length; i++) {
       const seg = parts[i];
-      if (!date && /\d{4}[-/.]\d{1,2}[-/.]\d{1,2}/.test(seg)) {
-        const dMatch = seg.match(/\d{4}[-/.]\d{1,2}[-/.]\d{1,2}/);
+      if (!date && /(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4})/.test(seg)) {
+        const dMatch = seg.match(/(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4})/);
         date = normalizeDate(dMatch[0]);
         const tMatch = seg.match(/\d{1,2}:\d{2}(?::\d{2})?(?:\s*(?:AM|PM))?/i);
         if (tMatch) time = normalizeTime(tMatch[0]);
@@ -430,7 +439,7 @@ export function formatPlainTextArchive(receipts, now = new Date()) {
     'newest'
   );
 
-  const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const stamp = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   const pendingSum = pending.reduce((sum, r) => sum + (Number.parseFloat(r.amount) || 0), 0);
 
   const lines = [
@@ -451,9 +460,10 @@ export function formatPlainTextArchive(receipts, now = new Date()) {
     }
     list.forEach((r, idx) => {
       const dl = includeDeadline ? getDeadlineInfo(r.date, now) : null;
-      const dlText = dl && dl.valid ? `｜期限：${dl.label}（至 ${dl.expiryDate}）` : '';
+      const dlText = dl && dl.valid ? `｜期限：${dl.label}（至 ${formatDisplayDate(dl.expiryDate)}）` : '';
+      const displayDate = formatDisplayDate(r.date);
       lines.push(`${idx + 1}. ${r.merchant}`);
-      lines.push(`   日期時間：${r.date || '未填'}${r.time ? ' ' + r.time : ''}${dlText}`);
+      lines.push(`   日期時間：${displayDate || '未填'}${r.time ? ' ' + r.time : ''}${dlText}`);
       lines.push(`   實付金額：HK$${r.amount || '0.00'}`);
       lines.push(`   單據編號：${r.receiptNo || '未填'}`);
       lines.push(`   付款方式：${r.payment || '未標示'}`);

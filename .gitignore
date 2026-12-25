@@ -6,3 +6,4 @@ deploy_github_pages.py
 scripts/
 tests/
 .ai-handoff/
+gemini-skill/
