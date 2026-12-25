@@ -651,7 +651,7 @@ function bindEvents() {
   document.getElementById('btn-desktop-txt').addEventListener('click', exportPlainTextFile);
   document.getElementById('btn-desktop-copy-gem').addEventListener('click', async () => {
     const ok = await copyText(GEMINI_GEM_PROMPT);
-    showToast(ok ? '已複製 Gemini Gem 指令' : '複製失敗', !ok);
+    showToast(ok ? '已複製 Gemini 技能指令' : '複製失敗', !ok);
   });
 
   // 手機底部操作列
@@ -740,7 +740,7 @@ function bindEvents() {
   // Modal 資訊：複製 Gem 指令
   document.getElementById('btn-info-copy-gem').addEventListener('click', async () => {
     const ok = await copyText(GEMINI_GEM_PROMPT);
-    showToast(ok ? '已複製 Gemini Gem 指令' : '複製失敗', !ok);
+    showToast(ok ? '已複製 Gemini 技能指令' : '複製失敗', !ok);
   });
 
   // Modal 匯出／還原
